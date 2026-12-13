@@ -1,0 +1,32 @@
+:root {
+  /* Canvas & Surfaces */
+  --bg-canvas: #050505;
+  --bg-surface: rgba(18, 18, 20, 0.72);
+  --bg-surface-hover: rgba(26, 26, 30, 0.85);
+  --bg-dock: rgba(14, 14, 16, 0.82);
+
+  /* Borders & Grid */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.18);
+  --grid-line: rgba(255, 255, 255, 0.045);
+
+  /* Typography */
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #63636e;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Swiss-Tech Accents */
+  --accent-blue: #3b82f6;
+  --accent-red: #ef4444;
+  --accent-green: #22c55e;
+
+  /* Radii & Layers */
+  --radius-card: 14px;
+  --radius-pill: 9999px;
+  --z-grid: 0;
+  --z-content: 10;
+  --z-dock: 100;
+  --z-modal: 200;
+}
