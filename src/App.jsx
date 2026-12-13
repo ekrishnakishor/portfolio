@@ -1,22 +1,34 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { XRayProvider } from './context/XRayContext'; // Import the provider
-import styles from './App.module.css';
-import Home from './pages/Home/Home';
-import About from './pages/About/About';
+import React, { useState } from "react";
+import TopStatusBar from "./components/layout/TopStatusBar";
+import BottomDock from "./components/layout/BottomDock";
+import Home from "./pages/Home/Home";
 
 function App() {
+  const [activeRoute, setActiveRoute] = useState("home");
+
+  const handleDownloadResume = () => {
+    const link = document.createElement("a");
+    link.href = "/resume.pdf";
+    link.download = "Krishnakishor_Resume.pdf";
+    link.click();
+  };
+
   return (
-    <XRayProvider>
-      <Router>
-        <div className={styles.appContainer}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-          </Routes>
+    <>
+      <TopStatusBar />
+      {activeRoute === "home" && <Home />}
+      {activeRoute === "work" && (
+        <div style={{ padding: "4rem 2rem", textAlign: "center", fontFamily: "var(--font-mono)" }}>
+          WORK PAGE // COMING NEXT
         </div>
-      </Router>
-    </XRayProvider>
+      )}
+      <BottomDock
+        activeRoute={activeRoute}
+        onNavigate={setActiveRoute}
+        onOpenNotes={() => alert("Notes modal wiring next")}
+        onOpenResume={handleDownloadResume}
+      />
+    </>
   );
 }
 

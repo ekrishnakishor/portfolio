@@ -1,134 +1,134 @@
-import React, { useState, useEffect } from "react";
-import { Terminal, Settings, Scan, Send } from "lucide-react";
+import React, { useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import Navbar from "../../components/Shared/Navbar";
-import Footer from "../../components/Shared/Footer";
-import TerminalModal from "../../components/Controls/TerminalModal";
-import CssEditorModal from "../../components/Controls/CssEditorModal";
-import ContactModal from "../../components/Controls/ContactModal";
-import TechMarquee from "../../components/Shared/TechMarquee";
-import { useXRay } from "../../context/XRayContext";
-import XRayWrapper from "../../components/XRay/XRayWrapper";
-import XRayModal from "../../components/XRay/XRayModal"; 
+import StatTile from "../../components/ui/StatTile";
+import { statsData, featuredProjects } from "../../data/projects";
 import styles from "./Home.module.css";
 
 const Home = () => {
-  const [ip, setIp] = useState("Fetching...");
-  const [activeControl, setActiveControl] = useState(null);
-  
-  const { isXRayOn, toggleXRay } = useXRay();
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
 
-  useEffect(() => {
-    fetch("https://api.ipify.org?format=json")
-      .then((res) => res.json())
-      .then((data) => setIp(data.ip))
-      .catch(() => setIp("Unavailable"));
-  }, []);
+  const paginate = (newDirection) => {
+    setDirection(newDirection);
+    setCurrentIndex(
+      (prev) =>
+        (prev + newDirection + featuredProjects.length) %
+        featuredProjects.length
+    );
+  };
+
+  const handleDragEnd = (_, info) => {
+    if (info.offset.x < -50) paginate(1);
+    else if (info.offset.x > 50) paginate(-1);
+  };
+
+  const project = featuredProjects[currentIndex];
 
   return (
-    <div className={styles.homeContainer}>
-      <Navbar ip={ip}>
-        <h1 className={styles.navName}>KRISHNAKISHOR ERUVAT</h1>
-      </Navbar>
-
-      <main className={styles.mainContent}>
-        <div className={styles.bgText}>REINVENT</div>
-
-        <div className={styles.leftSection}>
-          <XRayWrapper
-            title="Animated Entrance"
-            description="Framer Motion handles the mounting animation, shifting the text smoothly into place while maintaining strict CSS Module scoping for styling."
-            snippet="<motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>"
-          >
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-            >
-              <h2 className={styles.greeting}>Hello 👋,</h2>
-              <h2 className={styles.title}>I am Krishna</h2>
-              <p className={styles.subtitle}>
-                A BRAVE CLIMBER IN THE WORLD OF FRONTEND DEV
-              </p>
-              <p className={styles.description}>
-                Frontend Developer experienced in building responsive apps with
-                React. Delivered 20+ freelance projects and built LMS platforms
-                for 30k+ students.
-              </p>
-
-              {/* Cleaned up the Hire Me button! */}
-              <button 
-                onClick={() => setActiveControl('contact')}
-                className={styles.hireBtn}
-              >
-                <Send size={16} /> Hire Me
-              </button>
-
-            </motion.div>
-          </XRayWrapper>
+    <main className={styles.homeGrid}>
+      {/* Centered Left Column: Hero + HUD Stats */}
+      <section className={styles.leftCol}>
+        <div className={styles.heroBlock}>
+          <h1 className={styles.headline}>KRISHNA</h1>
+          <p className={styles.subtitle}>FRONTEND ENGINEER // PRODUCT BUILDER</p>
+          <p className={styles.bio}>
+            Crafting high-performance digital experiences. Specializing in
+            modular React architecture, interactive systems, and meticulous UI
+            craftsmanship.
+          </p>
         </div>
 
-        <div className={styles.centerSection}>
-          <div className={styles.imageWrapper}>
-            <div className={styles.glow}></div>
-            
-            <XRayWrapper
-              title="Glowing Hero Symbol"
-              description="A purely CSS-driven neon effect using overlapping text-shadows. No heavy image assets loaded, keeping the initial paint blazing fast."
-              snippet="text-shadow: 0 0 20px var(--accent-blue), 0 0 40px var(--accent-blue);"
+        <div className={styles.statsRow}>
+          {statsData.map((stat) => (
+            <StatTile key={stat.id} {...stat} />
+          ))}
+        </div>
+      </section>
+
+      {/* Right Column: Single Highlighted Swipeable Card */}
+      <section className={styles.rightCol}>
+        <div className={styles.carouselWrapper}>
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.article
+              key={project.id}
+              custom={direction}
+              initial={{ opacity: 0, x: direction * 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: direction * -40 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.2}
+              onDragEnd={handleDragEnd}
+              className={styles.projectCard}
             >
-              <div className={styles.codeSymbolWrapper}>
-                <span className={styles.codeSymbol}>&lt;/&gt;</span>
+              <div className={styles.cardHeader}>
+                <span>
+                  {project.index} / 0{featuredProjects.length} // FEATURED WORK
+                </span>
+                <div className={styles.cardControls}>
+                  <button
+                    onClick={() => paginate(-1)}
+                    className={styles.navBtn}
+                    aria-label="Previous project"
+                  >
+                    <ChevronLeft size={15} />
+                  </button>
+                  <button
+                    onClick={() => paginate(1)}
+                    className={styles.navBtn}
+                    aria-label="Next project"
+                  >
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
               </div>
-            </XRayWrapper>
+
+              <div className={styles.imageWrap}>
+                <img
+                  src={project.image}
+                  alt={project.title}
+                  className={styles.image}
+                  draggable="false"
+                />
+              </div>
+
+              <div className={styles.cardBody}>
+                <h2 className={styles.projectTitle}>{project.title}</h2>
+                <div className={styles.tagRow}>{project.tags.join(" • ")}</div>
+                <p className={styles.projectDesc}>{project.desc}</p>
+                <a
+                  href={project.live}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.projectLink}
+                >
+                  VIEW PROJECT <ArrowRight size={14} />
+                </a>
+              </div>
+            </motion.article>
+          </AnimatePresence>
+
+          {/* Indicator Dots */}
+          <div className={styles.dotsRow}>
+            {featuredProjects.map((item, idx) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setDirection(idx > currentIndex ? 1 : -1);
+                  setCurrentIndex(idx);
+                }}
+                className={`${styles.dot} ${
+                  idx === currentIndex ? styles.activeDot : ""
+                }`}
+                aria-label={`View ${item.title}`}
+              />
+            ))}
           </div>
         </div>
-
-        <div className={styles.rightSection}>
-          <XRayWrapper
-            title="State & Context Panel"
-            description="Local state dictates which interactive modal mounts, while the React Context API broadcasts the X-Ray mode status globally across the component tree."
-            snippet="const { toggleXRay } = useXRay();"
-          >
-            <div className={styles.systemControls}>
-              <p className={styles.controlHeader}>// System Controls</p>
-
-              <button
-                className={styles.controlBtn}
-                onClick={toggleXRay}
-                style={{ color: isXRayOn ? "#3fb950" : "" }}
-              >
-                <Scan size={16} /> X-Ray Mode: {isXRayOn ? "ON" : "OFF"}
-              </button>
-
-              <button
-                className={styles.controlBtn}
-                onClick={() => setActiveControl("terminal")}
-              >
-                <Terminal size={16} /> Inspect Codebase
-              </button>
-              <button
-                className={styles.controlBtn}
-                onClick={() => setActiveControl("css")}
-              >
-                <Settings size={16} /> Live CSS Edit
-              </button>
-            </div>
-          </XRayWrapper>
-        </div>
-      </main>
-
-      <TechMarquee />
-      <Footer ip={ip} />
-
-      <AnimatePresence>
-        {activeControl === "terminal" && <TerminalModal onClose={() => setActiveControl(null)} />}
-        {activeControl === "css" && <CssEditorModal onClose={() => setActiveControl(null)} />}
-        {activeControl === "contact" && <ContactModal onClose={() => setActiveControl(null)} />}
-      </AnimatePresence>
-      
-      <XRayModal />
-      
-    </div>
+      </section>
+    </main>
   );
 };
 
